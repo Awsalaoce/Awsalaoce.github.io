@@ -1,0 +1,8 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b"><meta name="description" content="LBT Bilservice - arbetsöversikt för biltvätt och verkstad">
+<title>LBT Bilservice</title><link rel="stylesheet" href="/static/style.css"></head><body>
+{% block innehall %}{% endblock %}
+<nav><a href="/" class="{{'akt' if flik=='idag'}}">Idag</a><a href="/ej-betald" class="{{'akt' if flik=='ej'}}">Betala</a>
+<a href="/historik" class="{{'akt' if flik=='hist'}}">Historik</a><a href="/sammanfattning" class="{{'akt' if flik=='sum'}}">Dagen</a>
+<a href="/tjanster" class="{{'akt' if flik=='tjanster'}}">Prislista</a></nav>
+</body></html>

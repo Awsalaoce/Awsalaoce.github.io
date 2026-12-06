@@ -1,0 +1,11 @@
+{% extends "bas.html" %}{% block innehall %}
+<header><div><h1>Idag</h1><div class="svag" id="today-date">LBT Bilservice</div></div></header><main>
+<div class="rakna"><div><b>{{rakna['Väntar']}}</b>Väntar</div><div><b>{{rakna['Pågår']}}</b>Pågår</div><div class="rod"><b>{{rakna['Ej betald']}}</b>Ej betald</div></div>
+{% for st in ['Klar','Pågår','Väntar'] %}{% if grupper[st] %}<h2>{{'Klar, ej betald' if st=='Klar' else st}}</h2>
+{% for b in grupper[st] %}{% include "_bil.html" %}{% endfor %}{% endif %}{% endfor %}
+{% if not (grupper['Väntar'] or grupper['Pågår'] or grupper['Klar']) %}<p class="svag">Inga bilar just nu. Tryck + för att lägga till en.</p>{% endif %}
+</main><a class="fab" href="/ny" aria-label="Ny bil">+</a>
+<script>
+document.getElementById('today-date').textContent=new Intl.DateTimeFormat('sv-SE',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+</script>
+{% endblock %}

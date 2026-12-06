@@ -1,0 +1,5 @@
+{% extends "bas.html" %}{% block innehall %}
+<header><h1>{{rubrik}}</h1></header><main>
+{% if flik=='hist' %}<form class="search"><input name="sok" value="{{sok}}" placeholder="Sök regnummer" aria-label="Sök regnummer"><button type="submit">Sök</button>{% if sok %}<a class="clear-search" href="/historik">Rensa</a>{% endif %}</form>{% endif %}
+{% for b in bilar %}{% include "_bil.html" %}{% else %}<p class="svag">Inga bilar här.</p>{% endfor %}
+</main>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "bas.html" %}{% block innehall %}
+<header><h1>Tjänster</h1></header><main>
+{% for t in tjanster %}
+<div class="service-row">
+  <span class="name">{{t.namn}}</span>
+  <form method="post" action="/tjanster/{{t.id}}/pris">
+    <input name="pris" type="number" min="0" value="{{t.pris}}" onchange="this.form.submit()" aria-label="Pris för {{t.namn}}">
+  </form>
+  <form method="post" action="/tjanster/{{t.id}}/ta-bort" onsubmit="return confirm('Ta bort {{t.namn}} från prislistan?')">
+    <button type="submit">Ta bort</button>
+  </form>
+</div>
+{% else %}
+<p class="svag">Inga tjänster i prislistan.</p>
+{% endfor %}
+<form class="add-service" method="post" action="/tjanster">
+  <input name="namn" placeholder="Ny tjänst" required>
+  <input name="pris" type="number" min="0" value="0" required aria-label="Pris">
+  <button type="submit">Lägg till</button>
+</form>
+</main>{% endblock %}

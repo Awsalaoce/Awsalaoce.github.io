@@ -1,0 +1,21 @@
+{% extends "bas.html" %}{% block innehall %}
+<header><h1>Ny bil</h1><a href="/" class="svag">Avbryt</a></header><main><form method="post" action="/ny" id="new-car">
+<input id="regnr" name="regnr" class="skylt" placeholder="ABC 123" required autocomplete="off">
+<label class="knapp sek" style="display:block;text-align:center">📷 Läs skylten med kameran
+<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+<p id="ai" class="svag"></p>
+<h2>Tjänster</h2><div class="chips">{% for t in tjanster %}<label><input type="checkbox" name="tjanst_id" value="{{t.id}}">{{t.namn}} · {{t.pris}} kr</label>{% endfor %}</div>
+<h2>Kundens telefon (valfritt)</h2><input name="kund_telefon" type="tel" placeholder="070 123 45 67">
+<h2>Anteckningar</h2><textarea name="anteckningar" rows="2" placeholder="T.ex. repa på höger dörr"></textarea>
+<button>Registrera bilen</button></form></main>
+<script>
+const regnr=document.getElementById('regnr');
+regnr.addEventListener('input',()=>{regnr.value=regnr.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7)});
+document.getElementById('foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ const ai=document.getElementById('ai');ai.textContent='Läser skylten…';
+ const d=new FormData();d.append('foto',f);
+ try{const r=await (await fetch('/las-skylt',{method:'POST',body:d})).json();
+  if(r.regnr){document.getElementById('regnr').value=r.regnr;ai.textContent='Hittade '+r.regnr+'. Kontrollera att det stämmer.';}
+  else ai.textContent='Kunde inte läsa skylten. Skriv in den själv.';}
+ catch{ai.textContent='Något gick fel. Skriv in regnumret själv.';}};
+</script>{% endblock %}

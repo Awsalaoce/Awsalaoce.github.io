@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: lbt-bilservice
+    runtime: python
+    plan: free
+    buildCommand: cd lbt-app && pip install -r requirements.txt
+    startCommand: cd lbt-app && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+

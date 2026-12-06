@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Aws Ahmed – på väg in i frontendutveckling. HTML, CSS och JavaScript.">
   <title>Aws Ahmed | Frontend</title>
+  <meta name="theme-color" content="#1f2a44">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#huvudinnehall">Hoppa till innehållet</a>
   <header class="hero">
     <img class="hero__photo" src="profil.jpg" alt="Porträtt av Aws Ahmed" width="160" height="160">
     <h1>Aws Ahmed</h1>
@@ -18,7 +20,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="huvudinnehall">
     <section id="om-mig" class="card">
       <h2>Om mig</h2>
       <p>Jag byter bana från lager och logistik till frontendutveckling och söker praktik, LIA eller en juniorroll.</p>
@@ -43,6 +45,25 @@
         <li>Arabiska</li>
         <li>Engelska</li>
       </ul>
+    </section>
+
+    <section id="projekt" class="card">
+      <h2>Projekt</h2>
+      <article class="project">
+        <div>
+          <h3>LBT Bilservice</h3>
+          <p>En bilverkstad-app byggd med FastAPI, SQLModel och SQLite för att hantera bilar, tjänster, betalningar och dagsöversikt.</p>
+        </div>
+        <div class="tags" aria-label="Tekniker">
+          <span>Python</span>
+          <span>FastAPI</span>
+          <span>SQLite</span>
+        </div>
+        <div class="hero__links project__links">
+          <a class="button" href="lbt-app/README.md">Se projektöversikt</a>
+          <a class="button button--ghost" href="https://github.com/Awsalaoce/awsalaoce.github.io">Källkod</a>
+        </div>
+      </article>
     </section>
 
     <section id="kontakt" class="card">

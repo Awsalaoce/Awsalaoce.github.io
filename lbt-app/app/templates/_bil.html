@@ -1,0 +1,2 @@
+<a class="kort" href="/bil/{{b.id}}"><div><b>{{b.regnr}}</b><div class="svag">{{(b.tjanster|map(attribute='namn')|join(', ') or 'Ingen tjänst')}} · {{b.totalt}} kr</div><div class="svag">{{b.ankomst.astimezone(tz).strftime('%Y-%m-%d %H:%M')}}</div></div>
+<span class="pill {{'Betald' if b.betald and b.status=='Klar' else b.status}}">{{'Betald' if b.betald and b.status=='Klar' else ('Ta betalt' if b.status=='Klar' else b.status)}}</span></a>

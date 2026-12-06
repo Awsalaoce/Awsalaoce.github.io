@@ -1,0 +1,12 @@
+{% extends "bas.html" %}{% block innehall %}
+<header><div><h1>{{b.regnr}}</h1><div class="svag">In {{b.ankomst.astimezone(tz).strftime('%H:%M')}} · {{b.status}}{{' · Betald' if b.betald}}</div></div><a href="/" class="svag">Tillbaka</a></header><main>
+{% for t in tjanster %}<form class="rad" method="post" action="/bil/{{b.id}}/pris/{{t.id}}"><span>{{t.namn}}</span>
+<span><input name="pris" type="number" value="{{t.pris}}" min="0" onchange="this.form.submit()"> kr</span></form>{% endfor %}
+<div class="rad"><span>Totalt</span><span class="totalt">{{b.totalt}} kr</span></div>
+{% if b.anteckningar %}<p class="svag">{{b.anteckningar}}</p>{% endif %}
+{% if b.status=='Väntar' %}<form method="post" action="/bil/{{b.id}}/starta"><button>▶ Starta</button></form>{% endif %}
+{% if b.status=='Pågår' %}<form method="post" action="/bil/{{b.id}}/klar"><button>✓ Markera klar</button></form>{% endif %}
+{% if b.status=='Klar' and not b.betald %}<form method="post" action="/bil/{{b.id}}/betald" onsubmit="return confirm('Markera bilen som betald?')"><button>kr Markera betald</button></form>{% endif %}
+{% if b.status=='Klar' and b.betald %}<div class="klar-info">Klart och betalt</div>{% endif %}
+<form method="post" action="/bil/{{b.id}}/ta-bort" onsubmit="return confirm('Ta bort det här besöket permanent?')"><button class="danger">Ta bort besök</button></form>
+</main>{% endblock %}
