@@ -1,0 +1,123 @@
+/* ---------- Grundinställningar ---------- */
+:root {
+  --navy: #1f2a44;
+  --accent: #b5753c;
+  --bg: #f5f6f8;
+  --text: #22262e;
+  --muted: #5b6270;
+  --card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ---------- Toppen ---------- */
+.hero {
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+  padding: 3rem 1rem 2.5rem;
+}
+
+.hero__photo {
+  border-radius: 50%;
+  border: 4px solid #fff;
+  object-fit: cover;
+}
+
+.hero h1 {
+  margin: 1rem 0 0.25rem;
+  font-size: 2.2rem;
+}
+
+.hero__tagline {
+  margin: 0 0 1.5rem;
+  color: #d6dbe6;
+}
+
+.hero__links {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Knappar ---------- */
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button--ghost {
+  background: transparent;
+  border: 2px solid #fff;
+}
+
+.button:hover {
+  opacity: 0.85;
+}
+
+/* ---------- Innehåll ---------- */
+main {
+  max-width: 720px;
+  margin: -1.5rem auto 2rem;
+  padding: 0 1rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--navy);
+  font-size: 1.3rem;
+}
+
+.card a {
+  color: var(--accent);
+}
+
+/* ---------- Taggar (listor) ---------- */
+.tags {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tags li {
+  background: #eef0f4;
+  color: var(--navy);
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+/* ---------- Botten ---------- */
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 1rem 0 2rem;
+}
