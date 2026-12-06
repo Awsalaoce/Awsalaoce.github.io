@@ -11,17 +11,23 @@
 <body>
   <a class="skip-link" href="#huvudinnehall">Hoppa till innehållet</a>
   <header class="hero">
-    <img class="hero__photo" src="profil.jpg" alt="Porträtt av Aws Ahmed" width="160" height="160">
-    <h1>Aws Ahmed</h1>
-    <p class="hero__tagline">På väg in i frontendutveckling</p>
-    <nav class="hero__links">
-      <a class="button" href="https://www.linkedin.com/in/aws-ahmed-dev/">LinkedIn</a>
-      <a class="button button--ghost" href="https://github.com/Awsalaoce">GitHub</a>
-    </nav>
+    <div class="hero__content">
+      <img class="hero__photo" src="profil.jpg" alt="Porträtt av Aws Ahmed" width="160" height="160">
+      <p class="hero__eyebrow">Portfolio · Norrköping, Sverige</p>
+      <h1>Aws Ahmed</h1>
+      <p class="hero__tagline">På väg in i frontendutveckling</p>
+      <p class="hero__intro">Jag bygger projekt medan jag lär mig skapa tillgängliga och användarvänliga webbupplevelser.</p>
+      <nav class="hero__links" aria-label="Snabblänkar">
+        <a class="button" href="#projekt">Se projekt</a>
+        <a class="button button--ghost" href="https://www.linkedin.com/in/aws-ahmed-dev/">LinkedIn</a>
+        <a class="hero__text-link" href="https://github.com/Awsalaoce">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
   </header>
 
   <main id="huvudinnehall">
     <section id="om-mig" class="card">
+      <p class="section-label">Bakgrund</p>
       <h2>Om mig</h2>
       <p>Jag byter bana från lager och logistik till frontendutveckling och söker praktik, LIA eller en juniorroll.</p>
       <p>Just nu lär jag mig HTML, CSS och JavaScript genom Udemy-kurser och egna projekt. Den här sidan är ett av dem.</p>
@@ -29,7 +35,7 @@
     </section>
 
     <section id="kompetenser" class="card">
-      <h2>Det jag lär mig</h2>
+      <h2>Frontend &amp; verktyg</h2>
       <ul class="tags">
         <li>HTML</li>
         <li>CSS</li>
@@ -51,24 +57,32 @@
       <h2>Projekt</h2>
       <article class="project">
         <div>
+          <p class="section-label">Python · webbapp</p>
           <h3>LBT Bilservice</h3>
-          <p>En bilverkstad-app byggd med FastAPI, SQLModel och SQLite för att hantera bilar, tjänster, betalningar och dagsöversikt.</p>
+          <p>En mobilanpassad arbetsöversikt för att registrera bilar, följa arbetets status och hålla koll på tjänster och betalningar.</p>
         </div>
         <div class="tags" aria-label="Tekniker">
           <span>Python</span>
           <span>FastAPI</span>
           <span>SQLite</span>
+          <span>PostgreSQL</span>
         </div>
+        <ul class="project__features">
+          <li>Registrering, historiksökning och prislista</li>
+          <li>Arbetsflöde från väntande till klar och betald</li>
+          <li>Inloggning och stöd för produktionsdatabas</li>
+        </ul>
         <div class="hero__links project__links">
-          <a class="button" href="lbt-app/README.md">Se projektöversikt</a>
-          <a class="button button--ghost" href="https://github.com/Awsalaoce/awsalaoce.github.io">Källkod</a>
+          <a class="button" href="lbt-app/">Se projektöversikt</a>
+          <a class="button button--ghost" href="https://github.com/Awsalaoce/awsalaoce.github.io/tree/main/lbt-app">Källkod</a>
         </div>
       </article>
     </section>
 
     <section id="kontakt" class="card">
       <h2>Kontakt</h2>
-      <p>Bor i Norrköping. Enklast når du mig via <a href="https://www.linkedin.com/in/aws-ahmed-dev/">LinkedIn</a>.</p>
+      <p>Jag bor i Norrköping och söker praktik, LIA eller en juniorroll inom frontend.</p>
+      <a class="contact-link" href="https://www.linkedin.com/in/aws-ahmed-dev/">Ta kontakt på LinkedIn <span aria-hidden="true">↗</span></a>
     </section>
   </main>
 

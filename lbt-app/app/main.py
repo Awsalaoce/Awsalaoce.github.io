@@ -1,11 +1,16 @@
 """LBT Bilservice: webbappen. Starta med:  uvicorn app.main:app --reload"""
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+import os
+from pathlib import Path
+import re
+import secrets
+
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
-from pathlib import Path
 
 from . import ai
 from .models import STATUSAR, TZ, nu, Besok, BesokTjanst, Tjanst, engine, skapa_databas
@@ -16,6 +21,29 @@ app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="stati
 mallar = Jinja2Templates(directory=str(APP_DIR / "templates"))
 mallar.env.globals["tz"] = TZ
 skapa_databas()
+
+basic_auth = HTTPBasic(auto_error=False)
+
+
+def autentisera(credentials: HTTPBasicCredentials | None = Depends(basic_auth)) -> None:
+    password = os.getenv("LBT_APP_PASSWORD")
+    if not password:
+        if os.getenv("RENDER"):
+            raise HTTPException(status_code=503, detail="Appen är inte konfigurerad. Sätt LBT_APP_PASSWORD.")
+        return
+    expected_user = os.getenv("LBT_APP_USER", "owner")
+    if credentials is None or not (
+        secrets.compare_digest(credentials.username, expected_user)
+        and secrets.compare_digest(credentials.password, password)
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Logga in för att fortsätta.",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+
+
+secure_router = APIRouter(dependencies=[Depends(autentisera)])
 
 
 def alla_besok(s: Session) -> list[Besok]:
@@ -36,7 +64,7 @@ def health():
 
 # ---------- Skärmar (samma tre flikar som i AppSheet) ----------
 
-@app.get("/", response_class=HTMLResponse)
+@secure_router.get("/", response_class=HTMLResponse)
 def idag(request: Request):
     with Session(engine) as s:
         bilar = [b for b in alla_besok(s) if b.aktiv]
@@ -47,7 +75,7 @@ def idag(request: Request):
                                        {"grupper": grupper, "rakna": rakna, "flik": "idag"})
 
 
-@app.get("/ej-betald", response_class=HTMLResponse)
+@secure_router.get("/ej-betald", response_class=HTMLResponse)
 def ej_betald(request: Request):
     with Session(engine) as s:
         bilar = [b for b in alla_besok(s) if b.status == "Klar" and not b.betald]
@@ -55,7 +83,7 @@ def ej_betald(request: Request):
                                        {"bilar": bilar, "rubrik": "Ej betald", "flik": "ej"})
 
 
-@app.get("/historik", response_class=HTMLResponse)
+@secure_router.get("/historik", response_class=HTMLResponse)
 def historik(request: Request, sok: str = ""):
     with Session(engine) as s:
         bilar = list(reversed(alla_besok(s)))
@@ -67,14 +95,14 @@ def historik(request: Request, sok: str = ""):
 
 # ---------- Ny bil ----------
 
-@app.get("/ny", response_class=HTMLResponse)
+@secure_router.get("/ny", response_class=HTMLResponse)
 def ny_bil(request: Request):
     with Session(engine) as s:
         tjanster = list(s.exec(select(Tjanst)))
         return mallar.TemplateResponse(request, "ny.html", {"tjanster": tjanster, "flik": ""})
 
 
-@app.post("/ny")
+@secure_router.post("/ny")
 def spara_ny(regnr: str = Form(...), tjanst_id: list[int] = Form(default=[]),
              anteckningar: str = Form(""), kund_telefon: str = Form("")):
     stadat_regnr = ai.stada_regnr(regnr)
@@ -92,7 +120,7 @@ def spara_ny(regnr: str = Form(...), tjanst_id: list[int] = Form(default=[]),
     return RedirectResponse("/", status_code=303)
 
 
-@app.post("/las-skylt")
+@secure_router.post("/las-skylt")
 async def las_skylt(foto: UploadFile = File(...)):
     """AI: fotot på bilen -> regnummer, som fylls i formuläret automatiskt."""
     if foto.content_type not in ("image/jpeg", "image/png", "image/webp"):
@@ -106,14 +134,14 @@ async def las_skylt(foto: UploadFile = File(...)):
 
 # ---------- En bil: knapparna Starta och Klar och betald ----------
 
-@app.get("/bil/{bid}", response_class=HTMLResponse)
+@secure_router.get("/bil/{bid}", response_class=HTMLResponse)
 def visa_bil(request: Request, bid: int):
     with Session(engine) as s:
         b = hitta_bil(s, bid)
         return mallar.TemplateResponse(request, "bil.html", {"b": b, "tjanster": b.tjanster, "flik": ""})
 
 
-@app.post("/bil/{bid}/starta")
+@secure_router.post("/bil/{bid}/starta")
 def starta(bid: int):
     with Session(engine) as s:
         b = hitta_bil(s, bid)
@@ -123,7 +151,7 @@ def starta(bid: int):
     return RedirectResponse(f"/bil/{bid}", status_code=303)
 
 
-@app.post("/bil/{bid}/klar")
+@secure_router.post("/bil/{bid}/klar")
 def markera_klar(bid: int):
     with Session(engine) as s:
         b = hitta_bil(s, bid)
@@ -132,7 +160,7 @@ def markera_klar(bid: int):
     return RedirectResponse(f"/bil/{bid}", status_code=303)
 
 
-@app.post("/bil/{bid}/betald")
+@secure_router.post("/bil/{bid}/betald")
 def markera_betald(bid: int):
     with Session(engine) as s:
         b = hitta_bil(s, bid)
@@ -143,7 +171,7 @@ def markera_betald(bid: int):
     return RedirectResponse(f"/bil/{bid}", status_code=303)
 
 
-@app.post("/bil/{bid}/klar-betald")
+@secure_router.post("/bil/{bid}/klar-betald")
 def klar_betald(bid: int):
     """Bakåtkompatibilitet för befintliga integrationslänkar."""
     markera_klar(bid)
@@ -151,7 +179,7 @@ def klar_betald(bid: int):
     return RedirectResponse("/", status_code=303)
 
 
-@app.post("/bil/{bid}/ta-bort")
+@secure_router.post("/bil/{bid}/ta-bort")
 def ta_bort_bil(bid: int):
     with Session(engine) as s:
         b = hitta_bil(s, bid)
@@ -162,7 +190,7 @@ def ta_bort_bil(bid: int):
     return RedirectResponse("/", status_code=303)
 
 
-@app.post("/bil/{bid}/pris/{tid}")
+@secure_router.post("/bil/{bid}/pris/{tid}")
 def andra_pris(bid: int, tid: int, pris: int = Form(...)):
     """Priset är bara ett förslag: arbetaren kan ändra det för just den här bilen."""
     with Session(engine) as s:
@@ -175,9 +203,23 @@ def andra_pris(bid: int, tid: int, pris: int = Form(...)):
     return RedirectResponse(f"/bil/{bid}", status_code=303)
 
 
+@secure_router.post("/bil/{bid}/detaljer")
+def spara_detaljer(bid: int, kund_telefon: str = Form(default="", max_length=32),
+                   anteckningar: str = Form(default="", max_length=1000)):
+    telefon = kund_telefon.strip()
+    if telefon and not re.fullmatch(r"[0-9+() \-]{5,32}", telefon):
+        raise HTTPException(status_code=400, detail="Kontrollera telefonnumret.")
+    with Session(engine) as s:
+        b = hitta_bil(s, bid)
+        b.kund_telefon = telefon
+        b.anteckningar = anteckningar.strip()
+        s.commit()
+    return RedirectResponse(f"/bil/{bid}", status_code=303)
+
+
 # ---------- Tjänsteprislista ----------
 
-@app.get("/tjanster", response_class=HTMLResponse)
+@secure_router.get("/tjanster", response_class=HTMLResponse)
 def tjanster(request: Request):
     with Session(engine) as s:
         lista = list(s.exec(select(Tjanst).order_by(Tjanst.namn)))
@@ -185,7 +227,7 @@ def tjanster(request: Request):
                                        {"tjanster": lista, "flik": "tjanster"})
 
 
-@app.post("/tjanster")
+@secure_router.post("/tjanster")
 def spara_tjanst(namn: str = Form(...), pris: int = Form(...)):
     namn = namn.strip()
     if not namn:
@@ -199,7 +241,7 @@ def spara_tjanst(namn: str = Form(...), pris: int = Form(...)):
     return RedirectResponse("/tjanster", status_code=303)
 
 
-@app.post("/tjanster/{tid}/pris")
+@secure_router.post("/tjanster/{tid}/pris")
 def andra_tjanstpris(tid: int, pris: int = Form(...)):
     with Session(engine) as s:
         tjanst = s.get(Tjanst, tid)
@@ -210,7 +252,7 @@ def andra_tjanstpris(tid: int, pris: int = Form(...)):
     return RedirectResponse("/tjanster", status_code=303)
 
 
-@app.post("/tjanster/{tid}/ta-bort")
+@secure_router.post("/tjanster/{tid}/ta-bort")
 def ta_bort_tjanst(tid: int):
     with Session(engine) as s:
         tjanst = s.get(Tjanst, tid)
@@ -223,7 +265,7 @@ def ta_bort_tjanst(tid: int):
 
 # ---------- Dagens sammanfattning (AI) ----------
 
-@app.get("/sammanfattning", response_class=HTMLResponse)
+@secure_router.get("/sammanfattning", response_class=HTMLResponse)
 def sammanfattning(request: Request):
     with Session(engine) as s:
         idag_ = [b for b in alla_besok(s) if b.ankomst.astimezone(TZ).date() == nu().date()]
@@ -235,3 +277,6 @@ def sammanfattning(request: Request):
         text = ai.dagens_sammanfattning(siffror)
         return mallar.TemplateResponse(request, "sammanfattning.html",
                                        {"s": siffror, "text": text, "flik": "sum"})
+
+
+app.include_router(secure_router)

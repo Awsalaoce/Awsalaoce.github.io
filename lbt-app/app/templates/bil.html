@@ -3,7 +3,17 @@
 {% for t in tjanster %}<form class="rad" method="post" action="/bil/{{b.id}}/pris/{{t.id}}"><span>{{t.namn}}</span>
 <span><input name="pris" type="number" value="{{t.pris}}" min="0" onchange="this.form.submit()"> kr</span></form>{% endfor %}
 <div class="rad"><span>Totalt</span><span class="totalt">{{b.totalt}} kr</span></div>
-{% if b.anteckningar %}<p class="svag">{{b.anteckningar}}</p>{% endif %}
+{% if b.kund_telefon %}<p class="customer-phone">Kund: <a href="tel:{{b.kund_telefon}}">{{b.kund_telefon}}</a></p>{% endif %}
+<details class="details-editor">
+  <summary>Redigera kunduppgifter och anteckningar</summary>
+  <form method="post" action="/bil/{{b.id}}/detaljer">
+    <label for="kund-telefon">Telefon</label>
+    <input id="kund-telefon" name="kund_telefon" type="tel" maxlength="32" value="{{b.kund_telefon}}" placeholder="070 123 45 67">
+    <label for="anteckningar">Anteckningar</label>
+    <textarea id="anteckningar" name="anteckningar" rows="3" maxlength="1000" placeholder="Arbetet som ska utföras eller skador på bilen">{{b.anteckningar}}</textarea>
+    <button type="submit">Spara uppgifter</button>
+  </form>
+</details>
 {% if b.status=='Väntar' %}<form method="post" action="/bil/{{b.id}}/starta"><button>▶ Starta</button></form>{% endif %}
 {% if b.status=='Pågår' %}<form method="post" action="/bil/{{b.id}}/klar"><button>✓ Markera klar</button></form>{% endif %}
 {% if b.status=='Klar' and not b.betald %}<form method="post" action="/bil/{{b.id}}/betald" onsubmit="return confirm('Markera bilen som betald?')"><button>kr Markera betald</button></form>{% endif %}

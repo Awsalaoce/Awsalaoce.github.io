@@ -1,5 +1,6 @@
 """Databasens tabeller. Samma idé som i Google Sheets, men som Python-klasser."""
 from datetime import datetime
+import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from typing import Optional
@@ -54,7 +55,25 @@ class Besok(SQLModel, table=True):
 
 
 DB_FILE = Path(__file__).resolve().parent.parent / "lbt.db"
-engine = create_engine(f"sqlite:///{DB_FILE}")
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("LBT_DATABASE_URL")
+    or f"sqlite:///{DB_FILE}"
+)
+if os.getenv("RENDER") and (
+    not os.getenv("DATABASE_URL") or DATABASE_URL.startswith("sqlite")
+):
+    raise RuntimeError("Configure a persistent PostgreSQL DATABASE_URL for production.")
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+engine_options = {"pool_pre_ping": True}
+if DATABASE_URL.startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False}
+engine = create_engine(DATABASE_URL, **engine_options)
 
 
 def skapa_databas() -> None:

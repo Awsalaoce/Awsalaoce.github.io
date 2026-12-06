@@ -1,9 +1,11 @@
 """AI-funktioner: läsa regnummer från foto och skriva dagens sammanfattning."""
 import base64
+import logging
 import os
 import re
 
 MODELL = os.getenv("LBT_AI_MODELL", "claude-3-5-haiku-latest")
+logger = logging.getLogger(__name__)
 
 
 def _klient():
@@ -39,6 +41,7 @@ def las_regnr(bild: bytes, mediatyp: str = "image/jpeg") -> str | None:
         text = stada_regnr(svar.content[0].text)
         return None if not text or text == "INGEN" else text
     except Exception:
+        logger.exception("Could not read the registration plate with the AI service.")
         return None
 
 
@@ -59,4 +62,5 @@ def dagens_sammanfattning(siffror: dict) -> str:
         )
         return svar.content[0].text.strip()
     except Exception:
+        logger.exception("Could not generate the daily summary with the AI service.")
         return mall

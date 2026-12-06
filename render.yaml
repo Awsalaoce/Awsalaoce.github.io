@@ -9,4 +9,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.7
+      - key: LBT_APP_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false
 
